@@ -32,4 +32,4 @@ artifacts = ["/runflag/static/**"]
 packages = ["runflag","runflag_sdk"]
 
 [tool.hatch.build.targets.sdist]
-include = ["/runflag", "/runflag_sdk", "/frontend/src", "/frontend/public", "/frontend/index.html", "/frontend/package*.json", "/frontend/vite.config.js", "/tests", "/README.md", "/LICENSE", "/NOTICE", "/pyproject.toml"]
+include = ["/hooks/runflag.py", "/AGENTS.md", "/runflag", "/runflag_sdk", "/frontend/src", "/frontend/public", "/frontend/index.html", "/frontend/package*.json", "/frontend/vite.config.js", "/tests", "/README.md", "/LICENSE", "/NOTICE", "/pyproject.toml"]

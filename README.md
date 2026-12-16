@@ -2,6 +2,10 @@
 
 Run an agent trace explorer locally or share one workspace behind an internal HTTPS proxy. Collect OTLP/HTTP traces, inspect spans and sessions, compare batch runs, review outcomes and track model costs in SQLite. The dashboard is in Korean.
 
+## Coding agents
+
+[Connect Claude Code or Codex with RunFlag hooks](AGENTS.md). Choose turn-only, tool or subagent events and review the setup before making any changes.
+
 ## Quick start
 
 Use Python 3.12 or newer on a trusted, single-user workstation. Install with `python -m pip install runflag`. Generate a random ingestion key and start the server in the same terminal.
