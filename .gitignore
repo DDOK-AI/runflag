@@ -1,0 +1,15 @@
+.venv/
+node_modules/
+__pycache__/
+.pytest_cache/
+*.pyc
+*.db
+*.sqlite*
+.env*
+dist/
+typescript/lib/
+runflag/static/
+*.tgz
+*.whl
+*.egg-info/
+uv.lock

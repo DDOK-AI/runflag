@@ -1,0 +1,9 @@
+RunFlag Community
+Copyright (c) 2026 주식회사 똑똑한청년들 (DDOK-AI)
+
+The server and dashboard are distributed under the Sustainable Use License 1.0.
+The Python client in runflag_sdk and TypeScript client in typescript are
+distributed under MIT, as stated in their respective LICENSE files.
+Third-party components retain their own licenses. See frontend/public/THIRD-PARTY-NOTICES.txt
+or runflag/static/THIRD-PARTY-NOTICES.txt in built installations.
+License text source: https://github.com/n8n-io/n8n/blob/master/LICENSE.md

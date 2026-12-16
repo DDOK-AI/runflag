@@ -1,0 +1,128 @@
+/* Trace timeline. Keep all bars on one clock, including spans loaded on demand. */
+.trace-overview .facts { grid-template-columns: repeat(4, minmax(0,1fr)); gap: 12px 20px; padding-block: 14px; }
+.trace-overview .facts dt { margin-bottom: 2px; }
+.trace-flow { container-type: inline-size; }
+.trace-flow .section-head { flex-wrap: wrap; gap: 12px; padding-block: 15px; }
+.trace-flow .section-head > div:first-child,
+.trace-flow h2, .flow-summary, .flow-summary > span,
+.flow-switch, .flow-switch button, .flow-name, .flow-name a, .flow-load,
+.flow-note, .flow-note button, .flow-error, .flow-foot {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.trace-flow .section-head > div:first-child, .flow-foot, .flow-note, .flow-summary {
+  flex-wrap: wrap;
+  gap: 8px 15px;
+}
+.flow-summary, .flow-note, .flow-foot, .flow-type, .flow-time { color: var(--muted); font-size: 12px; }
+.flow-summary > span, .flow-error { color: var(--danger); gap: 4px; }
+.flow-switch { padding: 3px; gap: 2px; border-radius: 8px; background: var(--inset); border: 1px solid var(--line); }
+.flow-switch button { font-size: 12px; padding: 6px 10px; border-radius: 5px; color: var(--muted); }
+.flow-switch button[aria-pressed="true"] { background: var(--raised); color: var(--ink); font-weight: 600; }
+.flow-switch button:hover, .flow-note button { color: var(--accent); }
+.trace-flow .span-filter { padding-block: 12px; }
+.flow-note, .flow-foot { padding: 12px 20px; }
+.flow-foot { justify-content: space-between; border-top: 1px solid var(--line); }
+.flow-rows { max-height: min(78vh, 940px); overflow: auto; scrollbar-width: thin; }
+.flow-grid {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1.15fr) 84px 67px minmax(175px, 1fr) 67px 24px;
+  gap: 10px;
+  padding: 0 15px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.flow-axis {
+  background: var(--inset);
+  color: var(--muted);
+  min-height: 36px;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  font-size: 11px;
+  box-shadow: 0 1px var(--line);
+}
+.flow-axis > span:first-child { padding-left: 10px; }
+.flow-axis > span:nth-last-child(2), .flow-time { text-align: right; }
+.flow-ticks { display: flex; justify-content: space-between; }
+.flow-row { min-height: 41px; border-top: 1px solid var(--soft); }
+.flow-item { --tone: var(--blue); scroll-margin-top: 40px; }
+.flow-item[data-kind=trace] { --tone: var(--accent); }
+.flow-item[data-kind=agent] { --tone: var(--blue); }
+.flow-item:is([data-kind=tool],[data-kind=decision]) { --tone: var(--violet); }
+.flow-item:is([data-kind=retriever],[data-kind=embedding],[data-kind=reranker]) { --tone: var(--orange); }
+.flow-item:is([data-kind=llm],[data-kind=generation]) { --tone: var(--accent); }
+.flow-item.is-trace > .flow-row { background: var(--inset); min-height: 47px; }
+.flow-item:is(.is-open,.is-match) > .flow-row, .flow-item > .flow-row:hover,
+.flow-item > .flow-row:focus-within { background: var(--raised); }
+.flow-name { --indent: 16px; position: relative; gap: 7px; padding-left: calc(var(--indent) * var(--level)); }
+.flow-lines {
+  position: absolute;
+  top: calc(50% - 22px);
+  left: calc((var(--level) - 1) * var(--indent) + 10px);
+  width: 10px; height: 22px;
+  border-left: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  border-radius: 0 0 0 4px;
+}
+.flow-symbol, .flow-name a svg, .flow-fold, .flow-gap, .flow-load, .flow-error { flex-shrink: 0; }
+.flow-symbol { color: var(--tone); }
+.flow-gap, .flow-fold, .flow-zoom button {
+  width: 21px; height: 26px;
+  display: grid; place-items: center;
+  border-radius: 5px; color: var(--muted);
+}
+.flow-zoom button:hover, .flow-fold:hover, .flow-zoom button[aria-pressed="true"] { background: var(--active); color: var(--accent); }
+.flow-detail { display: flex; align-items: center; flex: 1; min-height: 38px; text-align: left; }
+.flow-name strong, .flow-type {
+  display: block; white-space: nowrap; text-overflow: ellipsis; overflow: hidden;
+}
+.flow-name strong { font-weight: 500; color: var(--ink); }
+.flow-name a, .flow-name a strong, .flow-detail:hover strong { color: var(--blue); }
+.is-trace .flow-name strong { font-weight: 600; }
+.flow-load, .flow-orphan { background: var(--blue-bg); color: var(--blue); border-radius: 5px; font-size: 11px; padding: 3px 7px; }
+.flow-load:hover, .flow-load[aria-expanded="true"] { color: var(--accent); background: var(--active); }
+.flow-orphan { color: var(--orange); background: var(--raised); }
+.flow-error { font-size: 11px; }
+.flow-track {
+  display: block; position: relative; height: 100%;
+  border-inline: 1px solid var(--line);
+  background: repeating-linear-gradient(90deg, transparent 0 calc(25% - 1px), var(--soft) calc(25% - 1px) 25%);
+}
+.flow-bar, .flow-track b { position: absolute; top: 50%; transform: translateY(-50%); }
+.flow-bar { background: var(--tone); border-radius: 3px; height: 9px; min-width: 3px; }
+.is-trace .flow-bar { height: 13px; }
+.flow-bar.error { background: var(--danger); }
+.flow-bar.stale { background: var(--orange); }
+.flow-bar.running { background: var(--active); border: 1px dashed var(--accent); }
+.flow-track b {
+  background: var(--ink); transform: translate(-50%, -50%) rotate(45deg);
+  width: 6px; height: 6px; border: 1px solid var(--inset);
+}
+.flow-more { width: 100%; color: var(--blue); padding: 14px; border-top: 1px solid var(--line); }
+@container (max-width: 900px) {
+  .flow-grid { grid-template-columns: minmax(0, 1.2fr) 60px minmax(135px, 1fr) 65px 22px; gap: 6px; padding-inline: 10px; }
+  .flow-type { display: none; }
+  .flow-name { --indent: 12px; gap: 5px; }
+  .flow-ticks span:nth-child(even) { display: none; }
+}
+@container (max-width: 660px) {
+  .flow-grid { grid-template-columns: minmax(0, 1fr) 55px 55px 22px; gap: 4px; padding: 6px 9px; font-size: 12px; }
+  .flow-track, .flow-ticks { grid-row: 2; grid-column: 1/-1; height: 17px; }
+  .flow-name { --indent: 9px; gap: 4px; padding-left: min(calc(var(--indent) * var(--level)), 27px); }
+  .flow-lines { display: none; }
+  .flow-name .flow-symbol { display: none; }
+  .flow-name .flow-fold, .flow-gap { width: 17px; }
+  .flow-time, .flow-axis, .flow-grid .status { font-size: 11px; }
+  .flow-load { padding: 3px; font-size: 10px; }
+  .flow-detail { min-height: 27px; }
+  .flow-axis > span:first-child { padding: 0; }
+  .flow-summary { font-size: 11px; gap: 6px; }
+  .flow-foot, .flow-note { padding-inline: 14px; }
+  .trace-flow .section-head { gap: 10px; }
+}
+@media(max-width: 950px) {
+  .trace-overview .facts { grid-template-columns: repeat(2, minmax(0,1fr)); }
+}

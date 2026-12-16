@@ -1,0 +1,33 @@
+.session-hint {
+  padding: 10px 19px;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+  font-size: 13px;
+}
+.session-hit {
+  display: block;
+  width: clamp(240px, 28vw, 405px);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+  color: var(--text);
+}
+.session-hit > span {
+  margin: 6px 0 3px;
+  font-size: 12px;
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.session-hit mark {
+  color: var(--accent);
+  background: var(--active);
+  font-weight: 600;
+  padding: 1px 2px;
+}
+.session-hit:hover {text-decoration: underline; text-underline-offset: 3px}
+@media (max-width: 680px) {
+  .session-hint {padding: 10px 14px;}
+  .session-hit {width: min(240px, 59vw);}
+}
