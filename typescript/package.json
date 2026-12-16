@@ -1,6 +1,7 @@
 {
   "name": "runflag",
-  "version": "1.5.0",
+  "license": "Apache-2.0",
+  "version": "1.5.1",
   "description": "Live agent telemetry for Node.js over OTLP/HTTP.",
   "type": "module",
   "exports": {
@@ -89,7 +90,6 @@
     "typescript": "5.9.3",
     "zod": "4.3.6"
   },
-  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/DDOK-AI/runflag.git",

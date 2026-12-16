@@ -51,4 +51,6 @@ The web build writes static assets into `runflag/static`. The Python distributio
 
 ## Licensing
 
-Community is source-available under the [Sustainable Use License 1.0](LICENSE). Internal business use and modification are permitted. Providing the server to others is limited to free, non-commercial distribution under that license. Contact the publisher for commercial redistribution or managed hosting. The client SDKs are MIT licensed. See [NOTICE](NOTICE).
+Starting with Community 0.1.1, the server and dashboard are source-available under [Elastic License 2.0](LICENSE). You may run, modify and redistribute them, including for internal business use. Preserve notices, include the license when distributing copies, and mark modified copies prominently. Do not offer third parties a hosted or managed service that exposes a substantial set of the software's features. License key protections must remain intact. See the full license for all terms.
+
+Client SDKs from 1.5.1 use Apache License 2.0. See the [Python client license](runflag_sdk/LICENSE), [TypeScript client license](typescript/LICENSE) and [NOTICE](NOTICE). Prior releases retain their original terms.

@@ -2,7 +2,7 @@
 
 Node.js 20+ · ESM · OTLP/HTTP JSON · Built-in runtime modules
 
-Install with `pnpm add runflag`. Supply the HTTPS base URL in `RUNFLAG_ENDPOINT` and ingestion bearer token in `RUNFLAG_API_KEY`. For a private CA, set `RUNFLAG_CA_FILE` to its PEM file. A loopback endpoint also accepts HTTP for testing.
+Install the archive with `pnpm add https://github.com/DDOK-AI/runflag/releases/download/v0.1.1/runflag-1.5.1.tgz`. Supply the HTTPS base URL in `RUNFLAG_ENDPOINT` and ingestion bearer token in `RUNFLAG_API_KEY`. For a private CA, set `RUNFLAG_CA_FILE` to its PEM file. A loopback endpoint also accepts HTTP for testing.
 
 ## LangChain, LangGraph and Deep Agents
 

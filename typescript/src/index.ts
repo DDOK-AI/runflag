@@ -146,7 +146,7 @@ export class Client {
           resource: {
             attributes: attributes({ ...this.#resource, "service.name": harness, "telemetry.sdk.language": "nodejs" }),
           },
-          scopeSpans: [{ scope: { name: "runflag", version: "1.5.0" }, spans: [span] }],
+          scopeSpans: [{ scope: { name: "runflag", version: "1.5.1" }, spans: [span] }],
         },
       ],
     });

@@ -197,7 +197,7 @@ class Client:
             "resource": {
                 "attributes": _attributes({**self._resource, "service.name": harness, "telemetry.sdk.language": "python"})
             },
-            "scopeSpans": [{"scope": {"name": "runflag", "version": "1.5.0"}, "spans": [span]}],
+            "scopeSpans": [{"scope": {"name": "runflag", "version": "1.5.1"}, "spans": [span]}],
         }
         body = _json({"resourceSpans": [group]}).encode()
         headers = {"Content-Type": "application/json", "Authorization": "Bearer " + self._key}
