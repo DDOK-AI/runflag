@@ -44,12 +44,7 @@ function ThemeSwitch() {
 function Logo() {
   return (
     <a className="brand" href={link("turns")}>
-      <span aria-hidden="true" className="brand-mark">
-        <i />
-        <i />
-        <i />
-        <i />
-      </span>
+      <img src="/static/runflag.svg" width="36" height="36" alt="" />
       RunFlag
     </a>
   );

@@ -4,13 +4,13 @@ build-backend = "hatchling.build"
 
 [project]
 name = "runflag"
-version = "0.1.1"
+version = "0.1.2"
 license-files = ["LICENSE", "NOTICE", "runflag_sdk/LICENSE"]
 description = "RunFlag Community — local OTLP trace explorer, manual evaluations and cost reports"
 readme = "README.md"
 requires-python = ">=3.12"
 license = "Elastic-2.0 AND Apache-2.0"
-dependencies = ["Flask>=3.1,<4", "waitress>=3.0.2,<4", "opentelemetry-proto>=1.36,<2"]
+dependencies = ["Flask>=3.1,<4", "Werkzeug>=3.1,<4", "waitress>=3.0.2,<4", "opentelemetry-proto>=1.36,<2"]
 
 [project.urls]
 Repository = "https://github.com/DDOK-AI/runflag"

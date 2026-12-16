@@ -39,3 +39,35 @@ class CommunityTest(unittest.TestCase):
                 res=self.http.get("/api/"+section)
                 self.assertEqual(res.status_code,200,res.data[:200])
         self.assertEqual(self.http.post("/api/evaluations",json={"trace_id":t.trace_id,"name":"quality","score":1}).status_code,200)
+
+    def test_shared_config(self):
+        with patch.dict(os.environ, RUNFLAG_PUBLIC_URL="https://traces.example.org", RUNFLAG_PROXY_SECRET=""):
+            for mode in ("local", "proxy", "unknown"):
+                with self.assertRaises(ValueError):
+                    create_app(self.key, mode)
+
+    def test_sso_proxy(self):
+        url = "https://traces.example.org"
+        with patch.dict(os.environ, RUNFLAG_PUBLIC_URL=url, RUNFLAG_PROXY_SECRET="p"*32):
+            app = create_app(self.key, "proxy").test_client()
+            h = {"X-RunFlag-User":"test"}
+            self.assertEqual(app.get("/api/health",base_url=url,headers=h).status_code,403)
+            h["X-RunFlag-Proxy"] = "p"*32
+            self.assertEqual(app.get("/api/health",base_url=url,headers=h).status_code,200)
+            self.assertEqual(app.get("/api/health",base_url=url,headers={**h,"Origin":"https://other.test"}).status_code,403)
+            self.assertEqual(app.post("/api/prices",base_url=url,headers=h).status_code,403)
+            self.assertEqual(app.post("/v1/traces",base_url=url,headers=h).status_code,401)
+
+    def test_password(self):
+        import json
+        from pathlib import Path
+        from werkzeug.security import generate_password_hash
+        url = "https://traces.example.org"
+        with tempfile.TemporaryDirectory() as tmp:
+            p = Path(tmp)/"users.json"
+            p.write_text(json.dumps({"reader":generate_password_hash("test-password")}))
+            with patch.dict(os.environ, RUNFLAG_PUBLIC_URL=url, RUNFLAG_USERS_FILE=str(p)):
+                app = create_app(self.key, "password").test_client()
+                self.assertEqual(app.get("/api/health",base_url=url).status_code,401)
+                self.assertEqual(app.get("/api/health",base_url=url,auth=("reader","bad")).status_code,401)
+                self.assertEqual(app.get("/api/health",base_url=url,auth=("reader","test-password")).status_code,200)

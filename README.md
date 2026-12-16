@@ -1,6 +1,6 @@
 # RunFlag Community
 
-Run a single-user agent trace explorer on your own computer. Collect OTLP/HTTP traces, inspect spans and sessions, compare batch runs, review outcomes and track model costs in SQLite. The dashboard is in Korean.
+Run an agent trace explorer locally or share one workspace behind an internal HTTPS proxy. Collect OTLP/HTTP traces, inspect spans and sessions, compare batch runs, review outcomes and track model costs in SQLite. The dashboard is in Korean.
 
 ## Quick start
 
@@ -32,9 +32,16 @@ with client.turn("Review", session_id="demo", user_id="local") as turn:
 
 For OTLP exporters, use `POST /v1/traces` with a bearer token. JSON and protobuf are supported. See the [Python SDK](runflag_sdk/README.md) and [TypeScript SDK](typescript/README.md).
 
+## Choose authentication at setup
+
+The server always listens on loopback. Use `runflag --auth local` (default) on your own computer only. For shared installations, use a same-host HTTPS reverse proxy, preserve the external Host and Origin, restrict ingress to your network, and set `RUNFLAG_PUBLIC_URL=https://traces.example.org`. Persist your choice with `RUNFLAG_AUTH_MODE`. Every signed-in user shares one workspace and may submit reviews and price changes. All modes require a separate ingestion bearer key.
+
+* **password** — Run `runflag --hash-password` for each account. Save a JSON object mapping usernames to the returned scrypt hashes in a private file outside the repository. Set `RUNFLAG_USERS_FILE` to its path and start `runflag --auth password`. Forward Authorization, rate-limit logins at the proxy and restart after account changes. Browsers cache HTTP Basic credentials.
+* **proxy** — Configure the SSO proxy to authenticate users, restrict the allowed group and overwrite client-supplied `X-RunFlag-User` and `X-RunFlag-Proxy` headers with the verified identity and a dedicated random secret of at least 32 characters. Set the same `RUNFLAG_PROXY_SECRET` on the server and start `runflag --auth proxy`. Keep the secret out of request logs. Without both headers the dashboard rejects requests. Proxy only the two exact ingestion POST paths separately if SDK access is needed. Preserve the ingestion Authorization header.
+
 ## Local access and data
 
-The UI and review API trust local processes. Only ingestion uses a bearer token. Do not expose this service through a public proxy or shared network. Trace content can contain sensitive text. Set `RUNFLAG_OTLP_MODE=metadata` before collecting if content is unnecessary. Use a fresh database for Community. The default is `~/.runflag/community.sqlite3`. Set `RUNFLAG_DB` to override it. Stop the server before copying its database and any WAL files.
+Local mode trusts processes on the same computer. Never publish local mode through a proxy. Trace content can contain sensitive text. Set `RUNFLAG_OTLP_MODE=metadata` before collecting if content is unnecessary. Use a fresh database for Community. The default is `~/.runflag/community.sqlite3`. Set `RUNFLAG_DB` to override it. Stop the server before copying its database and any WAL files.
 
 ## Build from source
 

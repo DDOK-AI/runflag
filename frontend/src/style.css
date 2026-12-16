@@ -368,31 +368,6 @@ textarea:hover {
   letter-spacing: -0.055em;
   color: var(--ink);
 }
-.brand-mark {
-  width: 29px;
-  height: 31px;
-  display: inline-flex;
-  gap: 3px;
-  align-items: center;
-  transform: skew(-17deg);
-}
-.brand-mark i {
-  background: var(--accent);
-  width: 5px;
-  border-radius: 2px;
-  height: 12px;
-}
-.brand-mark i:nth-child(2) {
-  height: 26px;
-  align-self: flex-end;
-}
-.brand-mark i:nth-child(3) {
-  height: 26px;
-  align-self: flex-start;
-}
-.brand-mark i:nth-child(4) {
-  height: 15px;
-}
 .nav {
   display: flex;
   height: 100%;
@@ -1509,18 +1484,18 @@ main.frame {
 }
 .gateway {
   display: grid;
-  grid-template-columns: 1.2fr 1fr;
+  grid-template-columns: minmax(0, 1fr) clamp(345px, 31vw, 432px);
   align-items: center;
-  gap: clamp(36px, 7vw, 120px);
+  gap: clamp(36px, 5vw, 84px);
   flex: 1;
-  max-width: 1220px;
+  max-width: 1440px;
 }
 .intro {
   position: relative;
-  margin-top: 20px;
+  min-width: 0;
 }
 .intro h1 {
-  font-size: clamp(34px, 3.35vw, 52px);
+  font-size: clamp(34px, 3.95vw, 64px);
   letter-spacing: -0.07em;
   line-height: 1.35;
   font-weight: 700;
@@ -1532,24 +1507,24 @@ main.frame {
 }
 .intro p {
   color: var(--muted);
-  font-size: 16px;
+  font-size: clamp(16px, 1.25vw, 19px);
   letter-spacing: -0.035em;
   line-height: 1.8;
   margin-top: 21px;
 }
 .wave-field {
   width: 100%;
-  height: clamp(150px, 27vh, 310px);
+  height: clamp(145px, 28vh, 320px);
   color: var(--accent);
   display: block;
   margin: 22px 0;
 }
 .signin {
   border-radius: 20px;
-  padding: clamp(24px, 3.6vw, 48px);
+  padding: clamp(28px, 3vw, 44px);
   justify-self: end;
-  max-width: 442px;
-  margin-bottom: 50px;
+  width: 100%;
+  margin-bottom: 0;
   gap: 19px;
 }
 .signin h2 {
@@ -1570,6 +1545,27 @@ main.frame {
 }
 .signin label {
   margin-top: 9px;
+}
+
+.signin-switch {
+  align-self: center;
+  padding: 6px;
+  cursor: pointer;
+}
+@media (min-width: 701px) and (max-width: 1000px) {
+  .gateway {
+    grid-template-columns: minmax(0, 1fr) minmax(295px, 39%);
+    gap: 24px;
+  }
+  .gateway .intro h1 { font-size: clamp(24px, 3.55vw, 35px); }
+  .gateway .intro p { font-size: clamp(13px, 1.6vw, 16px); word-break: keep-all; }
+  .signin { padding: 26px; }
+}
+@media (max-width: 700px) {
+  .gateway .signin { grid-row: 1; }
+  .gateway .intro { padding: 12px 0; }
+  .gateway .intro h1 { font-size: clamp(23px, 6.7vw, 30px); }
+  .gateway .intro p { word-break: keep-all; }
 }
 
 /* Team operations */
