@@ -6,15 +6,15 @@ Install the Community package with `uv pip install runflag`. Supply the HTTPS ba
 
 ## Register once at startup
 
-Use `register_global()` once per application worker. It covers existing and new threads, async tasks and streaming calls. Start tracing before the first request, then close the tracker at application shutdown after requests and streams have finished.
+Use `register(..., scope="process")` once per application worker. It covers existing and new threads, async tasks and streaming calls. Start tracing before the first request, then close the tracker at application shutdown after requests and streams have finished.
 
 For LangChain, LangGraph and Deep Agents, install the plain wheel if your project already has `langchain-core>=1.7,<2`. For a new environment, run `uv pip install "runflag[langchain]"` and add your chosen framework. This example runs without a paid model.
 
 ```python
-from runflag_sdk import register_global
+from runflag import register
 from langchain_core.runnables import RunnableLambda
 
-tracker = register_global("langchain", session_id="jobs", user_id="worker")
+tracker = register("langchain", scope="process", session_id="jobs", user_id="worker")
 chain = RunnableLambda(str.strip) | RunnableLambda(str.upper)
 chain.invoke("check status")
 chain.invoke("next job")
@@ -41,9 +41,9 @@ Use one unique job ID across workers. Supply one opaque ID per input in the same
 
 ```python
 from uuid import uuid4
-from runflag_sdk import register_global
+from runflag import register
 
-tracker = register_global("langgraph", session_id="nightly", user_id="worker")
+tracker = register("langgraph", scope="process", session_id="nightly", user_id="worker")
 job = uuid4().hex
 configs = tracker.batch_configs(job, item_ids, max_concurrency=8)
 results = graph.batch(rows, config=configs, return_exceptions=True)
@@ -68,7 +68,7 @@ print(handler.last_trace_id)
 Pass the callback to an individual invocation, or register once for the current execution context. For a compiled LangGraph application named `graph`, use the following pattern. The same pattern works with `register("deepagents", ...)` around an agent returned by `create_deep_agent`, or `register("langchain", ...)` around a runnable.
 
 ```python
-from runflag_sdk import register
+from runflag import register
 
 with register("langgraph", session_id="review-42", user_id="analyst") as tracker:
     graph.invoke({"messages": [{"role": "user", "content": "Check status"}]})
@@ -81,10 +81,10 @@ Use `async with register(...)` around `await agent.ainvoke(...)` or consume the 
 
 ## LlamaIndex
 
-Install `llama-index-core>=0.14,<0.15` and `llama-index-instrumentation>=0.4,<1` or select the `[llamaindex]` wheel extra. The [LlamaIndex instrumentation dispatcher](https://developers.llamaindex.ai/python/llamaagents/workflows/observability/) reports nested spans and events. Use `register_global("llamaindex", session_id="jobs", user_id="worker")` at startup or the following scoped registration for one request.
+Install `llama-index-core>=0.14,<0.15` and `llama-index-instrumentation>=0.4,<1` or select the `[llamaindex]` wheel extra. The [LlamaIndex instrumentation dispatcher](https://developers.llamaindex.ai/python/llamaagents/workflows/observability/) reports nested spans and events. Use `register("llamaindex", scope="process", session_id="jobs", user_id="worker")` at startup or the following scoped registration for one request.
 
 ```python
-from runflag_sdk import register
+from runflag import register
 from llama_index.core.llms import MockLLM
 
 with register("llamaindex", session_id="review-42", user_id="analyst"):
@@ -97,9 +97,9 @@ Install `openai-agents`. Register the [native tracing processor](https://openai.
 
 ```python
 from agents import RunConfig, Runner
-from runflag_sdk import register_global
+from runflag import register
 
-tracker = register_global("openai_agents", session_id="weekly", user_id="worker")
+tracker = register("openai_agents", scope="process", session_id="weekly", user_id="worker")
 config = RunConfig(trace_metadata={"batch_id": "week-12", "batch_item_id": "42", "batch_size": 50})
 result = await Runner.run(agent, prompt, run_config=config)
 # Once at worker shutdown, after all runs finish
@@ -124,11 +124,11 @@ For example, if the application owns a fresh process and has no existing global 
 ```python
 from opentelemetry import trace
 from opentelemetry.sdk.trace import TracerProvider
-from runflag_sdk import register_global
+from runflag import register
 
 provider = TracerProvider()
 trace.set_tracer_provider(provider)
-tracker = register_global("google_adk", tracer_provider=provider, session_id="jobs", user_id="worker")
+tracker = register("google_adk", scope="process", tracer_provider=provider, session_id="jobs", user_id="worker")
 ```
 
 Use the generic `opentelemetry` adapter when multiple frameworks or separate model instrumentors share a provider. The named adapters only receive spans the framework emits. A separate model instrumentor may be necessary for token usage. To associate a sampled root span with an existing batch, set `runflag.batch.id`, `runflag.batch.item_id`, `runflag.batch.size` and `runflag.batch.attempt` attributes. Use stable opaque IDs and positive integer sizes and attempts.
@@ -138,7 +138,7 @@ Use the generic `opentelemetry` adapter when multiple frameworks or separate mod
 Install `opentelemetry-sdk>=1.30,<2` or select the `[opentelemetry]` wheel extra. Pass the [SDK tracer provider](https://opentelemetry-python.readthedocs.io/en/latest/sdk/trace.html) already used by the application or its instrumentors. If omitted, the adapter uses an existing SDK global provider or exposes an isolated provider via `tracker.tracer_provider`. It never replaces the process global provider.
 
 ```python
-from runflag_sdk import register
+from runflag import register
 from opentelemetry.sdk.trace import TracerProvider
 
 provider = TracerProvider()
@@ -151,15 +151,15 @@ with register("opentelemetry", tracer_provider=provider, session_id="review-42",
 
 The processor sends live starts and exports events with final snapshots, retaining sampled span IDs and timestamps. It maps OpenInference operation types, model and tool names, and token counts into the dashboard. End spans inside the registration.
 
-For all threads using the same provider, use `register_global("opentelemetry", tracer_provider=provider, session_id="jobs", user_id="worker")`. Each provider supports one process default across the OpenTelemetry adapters. Generic OpenTelemetry and AutoGen include **all sampled spans** from that provider. Choose a dedicated provider for isolated telemetry.
+For all threads using the same provider, use `register("opentelemetry", scope="process", tracer_provider=provider, session_id="jobs", user_id="worker")`. Each provider supports one process default across the OpenTelemetry adapters. Generic OpenTelemetry and AutoGen include **all sampled spans** from that provider. Choose a dedicated provider for isolated telemetry.
 
 For AutoGen Core, register before creating the runtime and call `tracker.close()` after `await runtime.stop_when_idle()`. For AgentChat, configure the application's global OpenTelemetry SDK provider before registration and before creating agents.
 
 ```python
-from runflag_sdk import register_global
+from runflag import register
 from autogen_core import SingleThreadedAgentRuntime
 
-tracker = register_global("autogen", session_id="jobs", user_id="worker")
+tracker = register("autogen", scope="process", session_id="jobs", user_id="worker")
 runtime = SingleThreadedAgentRuntime(tracer_provider=tracker.tracer_provider)
 ```
 
@@ -172,7 +172,7 @@ The adapters accept optional `client=Client(...)`, `harness="my-agent"` and `cap
 Manual spans use only the Python standard library.
 
 ```python
-from runflag_sdk import Client
+from runflag import Client
 
 client = Client()
 with client.turn("Review", session_id="review-42", user_id="analyst", harness="python") as turn:
@@ -200,3 +200,40 @@ uv run --no-project --python 3.12 --with ./sdk/python --with pytest --with pydan
 uv run --no-project --python 3.12 --with ./sdk/python --with pytest --with google-adk==2.16.1 --with semantic-kernel==1.48.0 python -m pytest -q sdk/python/tests/test_other_frameworks.py -k "test_framework and (google_adk or semantic_kernel)"
 uv run --no-project --python 3.12 --with ./sdk/python --with pytest --with crewai==1.15.52 --with openinference-instrumentation-crewai==1.1.33 python -m pytest -q sdk/python/tests/test_other_frameworks.py -k "test_framework and crewai"
 ```
+
+## FastAPI and remote agents
+
+Install with Python 3.12+ in the application environment, separate from a private dashboard installation.
+
+```sh
+python -m pip install "runflag[http]>=0.1.3" fastapi httpx uvicorn
+```
+
+Set RUNFLAG_ENDPOINT and RUNFLAG_API_KEY for the same workspace on each service. Use a distinct harness per service. Register once before the worker handles requests. Skip any instrumentation already installed, and pass the existing SDK provider to register if applicable.
+
+```python
+from fastapi import FastAPI
+from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
+from opentelemetry.instrumentation.httpx import HTTPXClientInstrumentor
+from runflag import register
+
+app = FastAPI()
+tracker = register("otel", scope="process", session_id="backend",
+                   user_id="service", harness="api")
+provider = tracker.tracer_provider
+FastAPIInstrumentor.instrument_app(app, tracer_provider=provider,
+                                   exclude_spans=["receive", "send"])
+HTTPXClientInstrumentor().instrument(tracer_provider=provider)
+tracer = provider.get_tracer("api")
+
+@app.get("/health")
+def health():
+    return {"ok": True}
+
+@app.post("/agent")
+def agent():
+    with tracer.start_as_current_span("retrieve"):
+        return {"ok": True}
+```
+
+HTTPX injects W3C traceparent into outbound calls. FastAPI extracts the context so an instrumented call to POST /agent creates a child server span and a nested retrieve span. Only propagate context to trusted targets. For queues, inject into message metadata and pass extract(metadata) as the context of the consumer span. Separate trace IDs cannot be joined by a session ID. Close tracker.close() after draining requests at worker shutdown.

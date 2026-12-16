@@ -32,6 +32,10 @@ with client.turn("Review", session_id="demo", user_id="local") as turn:
 
 For OTLP exporters, use `POST /v1/traces` with a bearer token. JSON and protobuf are supported. See the [Python SDK](runflag_sdk/README.md) and [TypeScript SDK](typescript/README.md).
 
+## Trace a backend
+
+Install `pip install "runflag[http]>=0.1.3" fastapi httpx` in each service. Use `from runflag import register` and see the [FastAPI example](runflag_sdk/README.md#fastapi-and-remote-agents) for distributed tracing.
+
 ## Choose authentication at setup
 
 The server always listens on loopback. Use `runflag --auth local` (default) on your own computer only. For shared installations, use a same-host HTTPS reverse proxy, preserve the external Host and Origin, restrict ingress to your network, and set `RUNFLAG_PUBLIC_URL=https://traces.example.org`. Persist your choice with `RUNFLAG_AUTH_MODE`. Every signed-in user shares one workspace and may submit reviews and price changes. All modes require a separate ingestion bearer key.

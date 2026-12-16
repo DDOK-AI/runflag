@@ -18,6 +18,11 @@ from ._batch import _batch_fields
 from ._tracking import Registrations, Tracker
 
 _SAFE = {
+    "http.request.method",
+    "http.response.status_code",
+    "http.method",
+    "http.status_code",
+    "http.route",
     "openinference.span.kind",
     "gen_ai.operation.name",
     "gen_ai.request.model",
