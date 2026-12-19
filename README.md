@@ -69,3 +69,10 @@ The web build writes static assets into `runflag/static`. The Python distributio
 Starting with Community 0.1.1, the server and dashboard are source-available under [Elastic License 2.0](LICENSE). You may run, modify and redistribute them, including for internal business use. Preserve notices, include the license when distributing copies, and mark modified copies prominently. Do not offer third parties a hosted or managed service that exposes a substantial set of the software's features. License key protections must remain intact. See the full license for all terms.
 
 Client SDKs from 1.5.1 use Apache License 2.0. See the [Python client license](runflag_sdk/LICENSE), [TypeScript client license](typescript/LICENSE) and [NOTICE](NOTICE). Prior releases retain their original terms.
+
+
+## Projects (Community 0.1.4+)
+
+Open the dashboard root to search or create projects. Existing traces and the server startup key stay in the default project. Open a new project → Project settings (프로젝트 설정) → Issue write key (쓰기 키 발급). Save the key immediately. Set RUNFLAG_API_KEY on the sending service and restart it. Keep the same server origin in RUNFLAG_ENDPOINT. Opening a project in the browser never changes the sender. Send a test trace and verify the destination before switching production traffic. Revoking a project key stops ingestion with that key.
+
+Turns, sessions, batches and users share the project's live and 24-hour overview. Batch progress is listed separately. Community refreshes every five seconds. All dashboard users can see and administer every project. Separate installations are required for mutually untrusted groups. Back up the original database and the adjacent <database filename>.projects directory together while the server is stopped. Keep both when upgrading.

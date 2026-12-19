@@ -8,7 +8,7 @@ import secrets
 from pathlib import Path
 from importlib.metadata import version
 from flask import Flask, jsonify, request, send_from_directory
-from .server import batches, insights, protocol, reports, store
+from .server import projects, teams, batches, insights, protocol, reports, store
 from .server.teams import Problem
 
 STATIC = Path(__file__).parent / "static"
@@ -78,6 +78,27 @@ def create_app(key, auth=None):
                     return
             return "", 401, {"WWW-Authenticate": 'Basic realm="RunFlag", charset="UTF-8"'}
 
+    @app.before_request
+    def scope():
+        if request.endpoint == "ingest":
+            return
+        project = request.headers.get("X-RunFlag-Workspace", "local")
+        if project != "local" and not projects.exists(project):
+            raise Problem(404, "Project not found")
+        request.scope_token = teams.current.set(teams.Identity(workspace=project))
+
+    @app.teardown_request
+    def reset(_error):
+        token = request.__dict__.pop("scope_token", None)
+        if token is not None:
+            teams.current.reset(token)
+
+    @app.route("/api/projects", methods=["GET", "POST"])
+    def directory():
+        if request.method == "GET":
+            return jsonify(projects.listing())
+        return jsonify(projects.manage(request.get_json(), teams.current.get().workspace))
+
     @app.after_request
     def private(response):
         response.headers.update({"Cache-Control":"no-store", "X-Frame-Options":"DENY",
@@ -92,6 +113,12 @@ def create_app(key, auth=None):
     @app.get("/")
     def index():
         return send_from_directory(STATIC, "index.html")
+
+    @app.get("/p/<project>/")
+    def project_page(project):
+        if project != "local" and not projects.exists(project):
+            raise Problem(404, "Project not found")
+        return index()
 
     @app.get("/api/turns/<trace>")
     def detail(trace):
@@ -131,8 +158,13 @@ def create_app(key, auth=None):
     @app.post("/v1/traces")
     @app.post("/api/public/otel/v1/traces")
     def ingest():
-        if not secrets.compare_digest(request.headers.get("Authorization", "").encode(), ("Bearer "+key).encode()):
+        auth_header = request.headers.get("Authorization", "")
+        project = "local" if secrets.compare_digest(auth_header.encode(), ("Bearer "+key).encode()) else projects.resolve(auth_header)
+        if not project:
             raise Problem(401, "Invalid ingestion key")
+        if request.headers.get("X-RunFlag-Workspace", project) != project:
+            raise Problem(409, "Project mismatch")
+        request.scope_token = teams.current.set(teams.Identity(workspace=project))
         payload = protocol.body_data(request.data, request.content_type or "", request.headers.get("Content-Encoding"), telemetry=True)
         store.ingest(payload)
         if request.mimetype == "application/x-protobuf":

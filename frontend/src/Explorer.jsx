@@ -388,6 +388,13 @@ function GroupRows({ view, rows, filters }) {
   );
 }
 export function Explorer({ view, filters, data, openEval, revision, state }) {
+  return <>
+    <LiveOverview revision={revision} state={state} filters={filters} />
+    <ExecutionList view={view} filters={filters} data={data} openEval={openEval} revision={revision} />
+  </>;
+}
+
+function ExecutionList({view,filters,data,openEval,revision}) {
   if (view === "batches") return <>
     <div className="list-head">
       <LevelTabs view={view} filters={filters}/>
@@ -404,7 +411,7 @@ export function Explorer({ view, filters, data, openEval, revision, state }) {
   );
   return (
     <>
-      <LiveOverview revision={revision} state={state} filters={filters} />
+
       <div className="list-head">
         <LevelTabs view={view} filters={filters} />
         <span className="muted">최근 활동순</span>

@@ -23,7 +23,11 @@ current = ContextVar("identity", default=Identity())
 
 
 def database_path(default):
-    return Path(os.getenv("RUNFLAG_DB") or Path.home()/".runflag"/"community.sqlite3")
+    path = Path(os.getenv("RUNFLAG_DB") or Path.home()/".runflag"/"community.sqlite3")
+    workspace = current.get().workspace
+    if workspace == "local":
+        return path
+    return path.parent / (path.name + ".projects") / (workspace + ".sqlite3")
 
 
 def source_label():

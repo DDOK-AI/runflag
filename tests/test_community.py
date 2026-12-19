@@ -40,6 +40,30 @@ class CommunityTest(unittest.TestCase):
                 self.assertEqual(res.status_code,200,res.data[:200])
         self.assertEqual(self.http.post("/api/evaluations",json={"trace_id":t.trace_id,"name":"quality","score":1}).status_code,200)
 
+    def test_project_isolation(self):
+        post = lambda body,headers={}: self.http.post("/api/projects",json=body,headers=headers)
+        project = post({"action":"create","name":"Search"}).json["id"]
+        scope = {"X-RunFlag-Workspace":project}
+        self.assertEqual(post({"action":"create","name":"Search"}).status_code,409)
+        self.assertEqual(self.http.get("/api/turns",headers={"X-RunFlag-Workspace":"missing"}).status_code,404)
+        key = post({"action":"issue","id":project},scope).json["value"]
+        self.assertNotIn(key, self.http.get("/api/projects").text)
+        self.assertEqual(post({"action":"issue","id":project},scope).status_code,409)
+        packets=[]
+        client=Client("http://localhost:18428",key)
+        client._send=lambda span,harness: packets.append({"resourceSpans":[{"scopeSpans":[{"spans":[dict(span)]}]}]})
+        with client.turn("project",session_id="s",user_id="test") as t:
+            t.log("ok")
+        auth={"Authorization":"Bearer "+key}
+        for payload in packets:
+            self.assertEqual(self.http.post("/v1/traces",json=payload,headers=auth).status_code,200)
+        path="/api/turns/"+t.trace_id
+        self.assertEqual(self.http.get(path,headers=scope).status_code,200)
+        self.assertEqual(self.http.get(path).status_code,404)
+        self.assertEqual(post({"action":"revoke","id":project},scope).status_code,200)
+        self.assertEqual(self.http.post("/v1/traces",json={},headers=auth).status_code,401)
+        self.assertEqual(self.http.get(path,headers=scope).status_code,200)
+
     def test_shared_config(self):
         with patch.dict(os.environ, RUNFLAG_PUBLIC_URL="https://traces.example.org", RUNFLAG_PROXY_SECRET=""):
             for mode in ("local", "proxy", "unknown"):
