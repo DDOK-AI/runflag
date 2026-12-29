@@ -205,9 +205,10 @@ def configure(agent, action, profile, dry):
                 text = " ".join([item.get("command", ""), *args])
                 if "live-hook.mjs" in text and "runflag" in text.lower():
                     outside = True
-                match = re.search(r"\b[0-9a-f]{32}\b", text)
-                if (match and item == handler(script, agent, event, match[0])):
-                    installed.append((event, match[0]))
+                # A folder name can look like a destination too, so every candidate has to rebuild the whole command.
+                found = next((d for d in re.findall(r"\b[0-9a-f]{32}\b", text) if item == handler(script, agent, event, d)), None)
+                if found:
+                    installed.append((event, found))
                 else:
                     if script.name in text:
                         raise ValueError("A RunFlag command was edited. Review it manually.")

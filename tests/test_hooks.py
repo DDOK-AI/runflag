@@ -18,8 +18,8 @@ class HookTest(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
-        self.home = Path(temp.name) / "user's files"
-        self.home.mkdir()
+        self.home = Path(temp.name) / ("0f" * 16) / "user's files"  # a folder that looks like a destination
+        self.home.mkdir(parents=True)
         env = patch.dict(os.environ, RUNFLAG_DB=str(self.home / "test.db"))
         env.start()
         self.addCleanup(env.stop)
